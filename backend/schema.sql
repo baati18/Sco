@@ -40,6 +40,11 @@ CREATE TABLE IF NOT EXISTS match_stats (
   home_fouls INT DEFAULT 0, away_fouls INT DEFAULT 0,
   home_yellow INT DEFAULT 0, away_yellow INT DEFAULT 0,
   home_red INT DEFAULT 0, away_red INT DEFAULT 0,
+  home_shots_on INT DEFAULT 0, away_shots_on INT DEFAULT 0,
+  home_shots_off INT DEFAULT 0, away_shots_off INT DEFAULT 0,
+  home_offsides INT DEFAULT 0, away_offsides INT DEFAULT 0,
+  home_big_chances INT DEFAULT 0, away_big_chances INT DEFAULT 0,
+  home_xg DECIMAL(5,2) DEFAULT 0, away_xg DECIMAL(5,2) DEFAULT 0,
   FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE
 );
 
@@ -52,6 +57,17 @@ CREATE TABLE IF NOT EXISTS match_events (
   minute INT DEFAULT 0,
   seconds INT DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE,
+  FOREIGN KEY (team_id) REFERENCES teams(id)
+);
+
+CREATE TABLE IF NOT EXISTS match_lineups (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  match_id INT NOT NULL,
+  team_id INT NOT NULL,
+  player_name VARCHAR(100) NOT NULL,
+  shirt_number INT DEFAULT 0,
+  is_starter TINYINT(1) DEFAULT 1,
   FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE,
   FOREIGN KEY (team_id) REFERENCES teams(id)
 );
