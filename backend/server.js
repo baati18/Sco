@@ -7,6 +7,18 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+/* ---------- ADMIN AUTH: every write (non-GET) needs x-admin-token ---------- */
+const crypto = require("crypto");
+app.use("/api", (req, res, next) => {
+  if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") return next();
+  const expected = process.env.ADMIN_TOKEN;
+  if (!expected) return res.status(503).json({ error: "Writes disabled: ADMIN_TOKEN is not set" });
+  const a = crypto.createHash("sha256").update(String(req.get("x-admin-token") || "")).digest();
+  const b = crypto.createHash("sha256").update(expected).digest();
+  if (!crypto.timingSafeEqual(a, b)) return res.status(401).json({ error: "Unauthorized" });
+  next();
+});
+
 app.get("/", (req, res) => res.json({ message: "⚽ ScoreHub API Running" }));
 
 /* ---------- LEAGUES ---------- */
