@@ -55,3 +55,14 @@ CREATE TABLE IF NOT EXISTS match_events (
   FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE,
   FOREIGN KEY (team_id) REFERENCES teams(id)
 );
+
+CREATE TABLE IF NOT EXISTS match_lineups (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  match_id INT NOT NULL,
+  team_id INT NOT NULL,
+  player_name VARCHAR(100) NOT NULL,
+  shirt_number INT DEFAULT 0,
+  is_starter TINYINT DEFAULT 0,
+  FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE,
+  FOREIGN KEY (team_id) REFERENCES teams(id)
+);
