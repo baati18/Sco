@@ -10,6 +10,9 @@ export default defineConfig({
   },
 
   preview: {
-    host: "0.0.0.0"
+    host: "0.0.0.0",
+    allowedHosts: [
+      "lavish-cooperation-production-c5bca9e6.up.railway.app"
+    ]
   }
 })
