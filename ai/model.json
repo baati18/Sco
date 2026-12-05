@@ -1,0 +1,17 @@
+{
+  "project": "ScoreHub AI",
+  "model": "YOLO11n",
+  "input": "football_video",
+  "classes": [
+    "person",
+    "sports ball"
+  ],
+  "features": [
+    "ball_detection",
+    "player_detection",
+    "player_tracking",
+    "match_event_detection",
+    "match_statistics"
+  ],
+  "commentary": false
+}
