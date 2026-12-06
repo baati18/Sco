@@ -1,0 +1,40 @@
+name: ScoreHub AI Test
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ai/**"
+      - ".github/workflows/ai-test.yml"
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install CPU PyTorch
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install YOLO
+        run: pip install ultralytics
+
+      - name: Run detection
+        run: |
+          mkdir -p ai/results
+          python ai/detect.py
+
+      - name: Save detection results
+        uses: actions/upload-artifact@v4
+        with:
+          name: scorehub-ai-results
+          path: ai/results/
