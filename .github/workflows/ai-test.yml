@@ -28,12 +28,16 @@ jobs:
       - name: Install YOLO
         run: pip install ultralytics
 
-      - name: Run detection
+      - name: Run player and ball detection
         run: |
           mkdir -p ai/results
           python ai/detect.py
 
-      - name: Save detection results
+      - name: Run ball tracking
+        run: |
+          python ai/track_ball.py
+
+      - name: Save AI results
         uses: actions/upload-artifact@v4
         with:
           name: scorehub-ai-results
