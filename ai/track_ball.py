@@ -27,15 +27,26 @@ for frame_number, frame in enumerate(frames, start=1):
 
     balls = []
 
-    if result.boxes is not None and result.boxes.id is not None:
-        for box, track_id in zip(
-            result.boxes,
-            result.boxes.id.tolist()
-        ):
+    if result.boxes is not None:
+        for index, box in enumerate(result.boxes):
+            class_id = int(box.cls[0])
+
+            if class_id != 32:
+                continue
+
+            track_id = None
+
+            if result.boxes.id is not None:
+                track_id = int(result.boxes.id[index])
+
             x1, y1, x2, y2 = box.xyxy[0].tolist()
 
             balls.append({
-                "track_id": int(track_id),
+                "track_id": track_id,
+                "tracking_status": (
+                    "tracked" if track_id is not None
+                    else "detection_only"
+                ),
                 "confidence": round(float(box.conf[0]), 4),
                 "center_x": round((x1 + x2) / 2, 2),
                 "center_y": round((y1 + y2) / 2, 2),
@@ -55,6 +66,17 @@ for frame_number, frame in enumerate(frames, start=1):
 
     result.save(filename=str(OUTPUT_DIR / frame.name))
 
+total_detections = sum(
+    len(item["balls"]) for item in tracking_results
+)
+
+tracked_detections = sum(
+    1
+    for item in tracking_results
+    for ball in item["balls"]
+    if ball["track_id"] is not None
+)
+
 report = {
     "project": "ScoreHub AI",
     "tracking_algorithm": "ByteTrack",
@@ -62,6 +84,11 @@ report = {
     "total_frames": len(frames),
     "frames_with_ball": sum(
         1 for item in tracking_results if item["balls"]
+    ),
+    "total_ball_detections": total_detections,
+    "tracked_detections": tracked_detections,
+    "detections_without_track_id": (
+        total_detections - tracked_detections
     ),
     "tracking": tracking_results
 }
@@ -72,5 +99,9 @@ with open(OUTPUT_DIR / "tracking.json", "w") as file:
 print(json.dumps({
     "total_frames": report["total_frames"],
     "frames_with_ball": report["frames_with_ball"],
-    "tracking_file": str(OUTPUT_DIR / "tracking.json")
+    "total_ball_detections": total_detections,
+    "tracked_detections": tracked_detections,
+    "detections_without_track_id": (
+        total_detections - tracked_detections
+    )
 }, indent=2))
